@@ -1,110 +1,178 @@
 <template>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <nav class="navbar">
-        <h1>APP NAME</h1>
-        <div class="search">
+    <div class="navbar">
+        <h1 class="nom">APP NAME</h1>
 
-            <input type="text" placeholder="Search..." />
-            <Search class="search-icon " />
+        <div class="search-box">
+            <input type="text" v-model="textSearch" placeholder="Rechercher..." />
+            <Search class="icon" />
         </div>
-        <div class="user">
-            <div class="cart">
-            <ShoppingCart />
-            <span>3</span>
+
+        <div class="actions">
+            <div @click="$router.push('/cart')" class="clickable-icon">
+                <ShoppingCart />
+                <span v-if="cartStore.cartCount > 0" class="cart-count">{{ cartStore.cartCount }}</span>
             </div>
-            <div class="identifiers">
-            <UserCircle2  class="user-icon"/>
+
+            <div class="clickable-icon">
+                <User class="utilisateur" />
+                <ChevronDown class="fleche" />
             </div>
-            <div class="names">
-                <h3>John Doe</h3>
-                <span>johndoe@gmail.com</span>
-            </div>
-            <ChevronDown />
         </div>
-    </nav>
+
+        <!-- Mobile search bar (shows below navbar) -->
+        <div class="search-box-mobile">
+            <input type="text" v-model="textSearch" placeholder="Rechercher..." />
+            <Search class="icon" />
+        </div>
+    </div>
 </template>
 
 <script>
-import {
-    ChevronDown,
-    Search,
-    ShoppingCart,
-    UserCircle2,
-
-} from '@lucide/vue'
+import { Search, ShoppingCart, ChevronDown, User } from '@lucide/vue';
+import { useCartStore } from '../stores/cartStore';
 
 export default {
+    name: 'Navbar',
     components: {
         Search,
         ShoppingCart,
         ChevronDown,
-        UserCircle2,
+        User
+    },
+    data() {
+        return {
+            textSearch: ''
+        }
+    },
+    watch: {
+        textSearch(newValue) {
+            this.cartStore.setKeyWOrd(newValue)
+        }
+    },
+    emits: ['search'],
+    setup() {
+        const cartStore = useCartStore();
+        return { cartStore };
     }
-
 }
 </script>
 
 <style scoped>
 .navbar {
+    position: sticky;
+    top: 0;
+    left: 0;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    padding: 10px;
-    background-color: rgb(255, 255, 255);
-    border-bottom: 1px solid black;
-}
-
-.search {
-    display: flex;
-    align-items: center;
-    width: 40%;
-    padding: 5px 13px;
-    border: 1px solid #ccc;
-    border-radius: 20px;
-    justify-content: space-between;
-
-
-}
-
-.search input {
-    border: none;
-    outline: none;
-}
-
-.user,
-.identifiers,
-.names {
-    display: flex;
+    padding: 10px 2rem;
+    background-color: #f3f3f3;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 10;
     gap: 10px;
 }
 
-.names {
-    flex-direction: column;
-    align-items: start;
-    gap: 0;
-
-    span {
-        font-size: 12px;
-    }
-
-    h3 {
-        font-size: 17px;
-    }
+.nom {
+    font-size: 1.5rem;
+    font-weight: bold;
+    font-family: 'Arial', sans-serif;
+    color: #333;
+    margin: 0;
 }
 
-.cart {
+.search-box {
+    display: flex;
+    align-items: center;
+    background-color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    width: 300px;
+    border: 1px solid #ccc;
+}
+
+.search-box input {
+    border: none;
+    outline: none;
+    width: 100%;
+    color: gray;
+    font-size: 1rem;
+}
+
+.search-box .icon {
+    color: gray;
+    margin-left: 0.5rem;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.clickable-icon {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
     position: relative;
-    span {
-        position: absolute;
-        background-color: red;
-        color: white;
-        border-radius: 100%;
-        padding: 2px 6px;
-        font-size: 10px;
-        top: -10px;
-        right: -10px;   
-        display: flex;        justify-content: center;
+}
+
+.cart-count {
+    background-color: #ff0000;
+    color: white;
+    border-radius: 50%;
+    padding: 1px 5px;
+    font-size: 11px;
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    min-width: 18px;
+    text-align: center;
+}
+
+/* Mobile: hide desktop search, show full-width search below */
+.search-box-mobile {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .search-box {
+        display: none;
+    }
+
+    .search-box-mobile {
+        display: flex;
         align-items: center;
+        background-color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        border: 1px solid #ccc;
+        width: 100%;
+        order: 3;
+    }
+
+    .search-box-mobile input {
+        border: none;
+        outline: none;
+        width: 100%;
+        color: gray;
+        font-size: 1rem;
+    }
+
+    .search-box-mobile .icon {
+        color: gray;
+        margin-left: 0.5rem;
+        flex-shrink: 0;
+    }
+
+    .nom {
+        font-size: 1.2rem;
+    }
+
+    .navbar {
+        padding: 10px 1rem;
     }
 }
 </style>
